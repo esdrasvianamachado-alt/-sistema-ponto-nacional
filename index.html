@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Fechamento de Ponto & Folha Semanal</title>
+    <script>
+      window.addEventListener('error', function(e) {
+        var div = document.createElement('div');
+        div.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#fee2e2;color:#991b1b;padding:20px;font-family:monospace;font-size:14px;border-bottom:3px solid #ef4444;z-index:999999;box-shadow:0 4px 6px rgba(0,0,0,0.1);';
+        div.innerHTML = '<strong>⚠️ Erro ao carregar o sistema:</strong><br><br>' + 
+          (e.error && e.error.stack ? '<pre>' + e.error.stack + '</pre>' : e.message + ' (' + e.filename + ':' + e.lineno + ')');
+        document.body.appendChild(div);
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        console.error('Promise rejeitada:', e.reason);
+      });
+    </script>
+    <style>
+      @media print {
+        body {
+          background: white !important;
+          color: black !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .print-only {
+          display: block !important;
+        }
+        .page-break {
+          page-break-after: always !important;
+          break-after: page !important;
+        }
+        .page-break-after {
+          page-break-after: always !important;
+          break-after: page !important;
+        }
+        .print-container {
+          box-shadow: none !important;
+          border: none !important;
+          padding: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        @page {
+          size: A4 portrait;
+          margin: 6mm 8mm 6mm 8mm;
+        }
+      }
+      @media screen {
+        .print-only {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
