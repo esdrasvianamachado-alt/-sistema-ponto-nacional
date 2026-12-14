@@ -358,7 +358,8 @@ export default function PassagensView({
       'Total Dias': item.totalDias,
       'Observação / Motivo': item.obs || '-',
       'TOTAL PASSAGEM (R$)': item.totalPagar,
-      'Chave PIX': func.pix || ''
+      'Chave PIX': func.pix || '',
+      'Assinatura (De Acordo)': ''
     }));
 
     dados.push({
@@ -371,7 +372,8 @@ export default function PassagensView({
       'Total Dias': resumo.totalDias,
       'Observação / Motivo': '',
       'TOTAL PASSAGEM (R$)': Math.round(resumo.totalPagar * 100) / 100,
-      'Chave PIX': ''
+      'Chave PIX': '',
+      'Assinatura (De Acordo)': ''
     });
 
     const worksheet = XLSX.utils.json_to_sheet(dados);
@@ -843,78 +845,91 @@ export default function PassagensView({
         </div>
       </div>
 
-      {/* ==================== VERSÃO PARA IMPRESSÃO (PAISAGEM) ==================== */}
-      <div className="print-only bg-white p-4">
-        <div className="border-b-2 border-slate-900 pb-2 mb-3 flex items-end justify-between">
+      {/* ==================== VERSÃO PARA IMPRESSÃO (PAISAGEM COM ASSINATURA) ==================== */}
+      <div className="print-only bg-white p-3">
+        <div className="border-b-2 border-slate-900 pb-2 mb-2 flex items-end justify-between">
           <div>
-            <h1 className="text-lg font-black text-slate-900 uppercase">
-              {empresa.nome || 'Nacional Indústria'} — Planilha de Pagamento de Passagens
+            <h1 className="text-base font-black text-slate-900 uppercase">
+              {empresa.nome || 'Nacional Indústria'} — Recibo Coletivo de Pagamento de Passagens
             </h1>
-            <p className="text-xs text-slate-600">
+            <p className="text-[10px] text-slate-600">
               CNPJ: {empresa.cnpj || '-'} • Responsável: {empresa.responsavel || '-'}
             </p>
           </div>
-          <div className="text-right text-xs">
+          <div className="text-right text-[11px]">
             <div className="font-bold text-slate-900">
               Período: {diaSegunda?.dataCompleta} (Seg) a {diaSexta?.dataCompleta} (Sex)
             </div>
-            <div className="text-slate-600">
+            <div className="text-slate-600 text-[10px]">
               Semana: {weekInfo.weekId} • Emitido em: {new Date().toLocaleDateString('pt-BR')}
             </div>
           </div>
         </div>
 
-        <table className="passagem-print-table w-full text-left text-[11px] border border-slate-400">
+        <p className="text-[10px] text-slate-700 bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 mb-2.5">
+          <strong>Declaração de Recebimento:</strong> Declaro ter recebido da empresa acima o valor discriminado em minha linha referente às passagens / vale-transporte do período informado, assinando ao lado em sinal de ciência e <strong>de acordo</strong>.
+        </p>
+
+        <table className="passagem-print-table w-full text-left text-[11px] border border-slate-500">
           <thead>
             <tr className="bg-slate-900 text-white text-[10px] uppercase font-bold">
-              <th className="py-1.5 px-1.5 text-center border-r border-slate-700 w-[4%]">Nº</th>
-              <th className="py-1.5 px-2 border-r border-slate-700 w-[23%]">Colaborador</th>
-              <th className="py-1.5 px-2 border-r border-slate-700 w-[13%]">Cargo</th>
-              <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[8%]">Vlr/Dia</th>
-              <th className="py-1.5 px-1.5 text-center border-r border-slate-700 w-[6%]">Base</th>
-              <th className="py-1.5 px-1.5 text-center border-r border-slate-700 w-[7%]">Ajuste</th>
-              <th className="py-1.5 px-1.5 text-center border-r border-slate-700 w-[7%]">Dias</th>
-              <th className="py-1.5 px-2 border-r border-slate-700 w-[13%]">Obs. / Motivo</th>
-              <th className="py-1.5 px-2 text-right border-r border-slate-700 w-[9%]">Total (R$)</th>
-              <th className="py-1.5 px-2 w-[10%]">Chave PIX / Assin.</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[3%]">Nº</th>
+              <th className="py-1.5 px-2 border-r border-slate-700 w-[22%]">Colaborador / Função</th>
+              <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[7%]">Vlr/Dia</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[5%]">Base</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[6%]">Ajuste</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[5%]">Dias</th>
+              <th className="py-1.5 px-1.5 border-r border-slate-700 w-[14%]">Obs. / Motivo</th>
+              <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[9%]">Total (R$)</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[6%]">Data</th>
+              <th className="py-1.5 px-2 text-center w-[23%]">Assinatura (De acordo / Recebido)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-300">
+          <tbody className="divide-y divide-slate-400">
             {linhasPagamento.map(({ func, item }, idx) => (
-              <tr key={func.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}>
-                <td className="py-1 px-1.5 text-center font-mono border-r border-slate-300">{idx + 1}</td>
-                <td className="py-1 px-2 font-bold text-slate-900 border-r border-slate-300">{func.nome}</td>
-                <td className="py-1 px-2 text-slate-600 border-r border-slate-300">{func.cargo}</td>
-                <td className="py-1 px-1.5 text-right font-mono border-r border-slate-300">{formatarMoeda(item.valorDia)}</td>
-                <td className="py-1 px-1.5 text-center font-mono border-r border-slate-300">{item.diasBase}d</td>
-                <td className="py-1 px-1.5 text-center font-mono font-bold border-r border-slate-300">
+              <tr key={func.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}>
+                <td className="py-2.5 px-1 text-center font-mono text-[10px] border-r border-slate-400">{idx + 1}</td>
+                <td className="py-2.5 px-2 border-r border-slate-400 leading-tight">
+                  <div className="font-bold text-slate-900 text-[11px]">{func.nome}</div>
+                  <div className="text-[9px] text-slate-600">{func.cargo}</div>
+                </td>
+                <td className="py-2.5 px-1.5 text-right font-mono text-[10px] border-r border-slate-400">{formatarMoeda(item.valorDia)}</td>
+                <td className="py-2.5 px-1 text-center font-mono text-[10px] border-r border-slate-400">{item.diasBase}d</td>
+                <td className="py-2.5 px-1 text-center font-mono text-[10px] font-bold border-r border-slate-400">
                   {item.ajusteDias > 0 ? `+${item.ajusteDias}` : item.ajusteDias === 0 ? '-' : item.ajusteDias}
                 </td>
-                <td className="py-1 px-1.5 text-center font-mono font-black border-r border-slate-300">{item.totalDias}d</td>
-                <td className="py-1 px-2 text-[10px] text-slate-700 border-r border-slate-300">{item.obs || '-'}</td>
-                <td className="py-1 px-2 text-right font-mono font-black text-slate-900 border-r border-slate-300">
+                <td className="py-2.5 px-1 text-center font-mono font-black text-[11px] border-r border-slate-400">{item.totalDias}d</td>
+                <td className="py-2.5 px-1.5 text-[9.5px] text-slate-700 border-r border-slate-400">{item.obs || '-'}</td>
+                <td className="py-2.5 px-1.5 text-right font-mono font-black text-[11px] text-slate-900 border-r border-slate-400">
                   {formatarMoeda(item.totalPagar)}
                 </td>
-                <td className="py-1 px-2 font-mono text-[10px] text-slate-700">{func.pix || ''}</td>
+                <td className="py-2.5 px-1 text-center text-[10px] text-slate-400 border-r border-slate-400 align-bottom">
+                  ___/___
+                </td>
+                <td className="py-2.5 px-3 align-bottom">
+                  <div className="border-b border-slate-500 h-5 w-full"></div>
+                </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr className="bg-slate-900 text-white font-bold">
-              <td colSpan="6" className="py-2 px-2 text-right uppercase">
+              <td colSpan="5" className="py-2 px-2 text-right uppercase text-[10px]">
                 Total Geral ({linhasPagamento.length} colaboradores):
               </td>
-              <td className="py-2 px-1.5 text-center font-mono">{resumo.totalDias}d</td>
-              <td className="py-2 px-2"></td>
-              <td className="py-2 px-2 text-right font-mono font-black">{formatarMoeda(resumo.totalPagar)}</td>
-              <td className="py-2 px-2"></td>
+              <td className="py-2 px-1 text-center font-mono">{resumo.totalDias}d</td>
+              <td className="py-2 px-1.5"></td>
+              <td className="py-2 px-1.5 text-right font-mono font-black">{formatarMoeda(resumo.totalPagar)}</td>
+              <td colSpan="2" className="py-2 px-2 text-center text-[10px] font-normal text-slate-300">
+                Conferido / Pago
+              </td>
             </tr>
           </tfoot>
         </table>
 
-        <div className="mt-8 flex justify-around text-xs text-slate-700">
+        <div className="mt-7 flex justify-around text-xs text-slate-700">
           <div className="w-64 text-center">
-            <div className="border-t border-slate-700 pt-1 font-bold">Responsável pela Conferência</div>
+            <div className="border-t border-slate-700 pt-1 font-bold">Responsável pela Entrega / Conferência</div>
           </div>
           <div className="w-64 text-center">
             <div className="border-t border-slate-700 pt-1 font-bold">Autorização / Financeiro</div>
