@@ -223,28 +223,32 @@ async function getTimesheetsList() {
         .select('week_id, data_inicio, data_fim, total_pago, total_funcionarios, atualizado_em')
         .order('data_inicio', { ascending: false });
       if (!error && data) {
-        return data.map(f => ({
-          weekId: f.week_id,
-          dataInicio: f.data_inicio,
-          dataFim: f.data_fim,
-          totalPago: Number(f.total_pago) || 0,
-          totalFuncionarios: f.total_funcionarios || 0,
-          atualizadoEm: f.atualizado_em
-        }));
+        return data
+          .filter(f => !String(f.week_id || '').startsWith('PASSAGEM-'))
+          .map(f => ({
+            weekId: f.week_id,
+            dataInicio: f.data_inicio,
+            dataFim: f.data_fim,
+            totalPago: Number(f.total_pago) || 0,
+            totalFuncionarios: f.total_funcionarios || 0,
+            atualizadoEm: f.atualizado_em
+          }));
       }
     } catch (err) {
       console.warn('Erro ao buscar fechamentos no Supabase, usando local:', err.message);
     }
   }
   const db = lerLocal();
-  return Object.keys(db.fechamentos || {}).map(weekId => ({
-    weekId,
-    dataInicio: db.fechamentos[weekId].dataInicio,
-    dataFim: db.fechamentos[weekId].dataFim,
-    totalPago: db.fechamentos[weekId].totalPago || 0,
-    totalFuncionarios: Object.keys(db.fechamentos[weekId].pontos || {}).length,
-    atualizadoEm: db.fechamentos[weekId].atualizadoEm
-  }));
+  return Object.keys(db.fechamentos || {})
+    .filter(weekId => !String(weekId).startsWith('PASSAGEM-'))
+    .map(weekId => ({
+      weekId,
+      dataInicio: db.fechamentos[weekId].dataInicio,
+      dataFim: db.fechamentos[weekId].dataFim,
+      totalPago: db.fechamentos[weekId].totalPago || 0,
+      totalFuncionarios: Object.keys(db.fechamentos[weekId].pontos || {}).length,
+      atualizadoEm: db.fechamentos[weekId].atualizadoEm
+    }));
 }
 
 async function getTimesheet(weekId) {
@@ -299,6 +303,73 @@ async function saveTimesheet(weekId, fechamentoData) {
     }
   }
   return db.fechamentos[weekId];
+}
+
+// ----------------- CONTROLE DE PASSAGENS (VALE-TRANSPORTE SEMANAL) -----------------
+
+const PASSAGEM_CONFIG_KEY = 'PASSAGEM-CONFIG';
+
+async function getPassagensConfig() {
+  const rec = await getTimesheet(PASSAGEM_CONFIG_KEY);
+  if (rec && rec.pontos) {
+    return {
+      valorPadraoDia: Number(rec.pontos.valorPadraoDia ?? 9.80),
+      porFuncionario: rec.pontos.porFuncionario || {}
+    };
+  }
+  return {
+    valorPadraoDia: 9.80,
+    porFuncionario: {}
+  };
+}
+
+async function savePassagensConfig(configData) {
+  const payload = {
+    dataInicio: '2000-01-01',
+    dataFim: '2000-01-01',
+    totalPago: 0,
+    pontos: {
+      valorPadraoDia: Number(configData.valorPadraoDia ?? 9.80),
+      porFuncionario: configData.porFuncionario || {}
+    }
+  };
+  await saveTimesheet(PASSAGEM_CONFIG_KEY, payload);
+  return payload.pontos;
+}
+
+async function getPassagensSemana(weekId) {
+  const key = `PASSAGEM-${weekId}`;
+  const rec = await getTimesheet(key);
+  if (!rec) return null;
+  return {
+    weekId,
+    dataInicio: rec.dataInicio,
+    dataFim: rec.dataFim,
+    totalPago: Number(rec.totalPago) || 0,
+    valorPadraoDia: rec.pontos?.valorPadraoDia,
+    itens: rec.pontos?.itens || {},
+    atualizadoEm: rec.atualizadoEm
+  };
+}
+
+async function savePassagensSemana(weekId, passagemData) {
+  const key = `PASSAGEM-${weekId}`;
+  const itens = passagemData.itens || {};
+  const payload = {
+    dataInicio: passagemData.dataInicio,
+    dataFim: passagemData.dataFim,
+    totalPago: Number(passagemData.totalPago) || 0,
+    pontos: {
+      valorPadraoDia: Number(passagemData.valorPadraoDia ?? 9.80),
+      itens
+    }
+  };
+  await saveTimesheet(key, payload);
+  return {
+    weekId,
+    ...passagemData,
+    atualizadoEm: new Date().toISOString()
+  };
 }
 
 async function getFullBackup() {
@@ -360,6 +431,10 @@ module.exports = {
   getTimesheetsList,
   getTimesheet,
   saveTimesheet,
+  getPassagensConfig,
+  savePassagensConfig,
+  getPassagensSemana,
+  savePassagensSemana,
   getFullBackup,
   restoreFullBackup,
   lerLocal

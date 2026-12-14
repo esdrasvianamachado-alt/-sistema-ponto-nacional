@@ -1,13 +1,14 @@
 import React from 'react';
-import { Calendar, FileText, Users, Settings, Clock, CheckCircle, Cloud, HardDrive } from 'lucide-react';
+import { Calendar, FileText, Users, Settings, Clock, CheckCircle, Cloud, HardDrive, Bus } from 'lucide-react';
 
 export default function Navbar({ activeTab, setActiveTab, empresa, statusSalvo, cloudStatus }) {
   const tabs = [
-    { id: 'fechamento', label: 'Fechamento Semanal', icon: Clock },
-    { id: 'folha', label: 'Folha de Pagamento', icon: FileText },
-    { id: 'recibos', label: 'Recibos com Ponto', icon: Calendar },
-    { id: 'funcionarios', label: 'Funcionários (30+)', icon: Users },
-    { id: 'configuracoes', label: 'Configurações & Nuvem', icon: Settings },
+    { id: 'fechamento', label: 'Fechamento', icon: Clock },
+    { id: 'passagens', label: 'Passagens', icon: Bus },
+    { id: 'folha', label: 'Folha', icon: FileText },
+    { id: 'recibos', label: 'Recibos', icon: Calendar },
+    { id: 'funcionarios', label: 'Funcionários', icon: Users },
+    { id: 'configuracoes', label: 'Configurações', icon: Settings },
   ];
 
   return (

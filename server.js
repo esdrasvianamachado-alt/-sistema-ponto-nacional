@@ -136,6 +136,50 @@ app.post('/api/timesheets/:weekId', async (req, res) => {
   }
 });
 
+// ----------------- ROTAS DE PASSAGENS (VALE-TRANSPORTE) -----------------
+
+// Obter configuração padrão de passagens (valor padrão + personalizado por colaborador)
+app.get('/api/passagens-config', async (req, res) => {
+  try {
+    const config = await database.getPassagensConfig();
+    res.json(config);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Salvar configuração padrão de passagens
+app.post('/api/passagens-config', async (req, res) => {
+  try {
+    const config = await database.savePassagensConfig(req.body);
+    res.json({ success: true, config });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Obter planilha de passagens de uma semana
+app.get('/api/passagens/:weekId', async (req, res) => {
+  try {
+    const weekId = req.params.weekId;
+    const passagem = await database.getPassagensSemana(weekId);
+    res.json({ weekId, passagem });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Salvar planilha de passagens de uma semana
+app.post('/api/passagens/:weekId', async (req, res) => {
+  try {
+    const weekId = req.params.weekId;
+    const saved = await database.savePassagensSemana(weekId, req.body);
+    res.json({ success: true, weekId, passagem: saved });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Backup total (compatível com Nuvem Supabase e Local)
 app.get('/api/backup', async (req, res) => {
   try {

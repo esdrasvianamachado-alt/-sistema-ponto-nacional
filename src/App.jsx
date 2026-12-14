@@ -5,6 +5,7 @@ import FolhaGeralView from './components/FolhaGeralView';
 import ReciboIndividualView from './components/ReciboIndividualView';
 import FuncionariosView from './components/FuncionariosView';
 import ConfiguracoesView from './components/ConfiguracoesView';
+import PassagensView from './components/PassagensView';
 import { getDiasDaSemana, getWeekId } from './utils/calculator';
 
 export default function App() {
@@ -25,6 +26,8 @@ export default function App() {
     };
   });
   const [pontosSemana, setPontosSemana] = useState({});
+  const [passagensConfig, setPassagensConfig] = useState({ valorPadraoDia: 9.8, porFuncionario: {} });
+  const [passagensSemana, setPassagensSemana] = useState({});
   const [statusSalvo, setStatusSalvo] = useState(true);
   const [carregando, setCarregando] = useState(false);
   const [funcionarioSelecionadoId, setFuncionarioSelecionadoId] = useState(null);
@@ -67,20 +70,35 @@ export default function App() {
         }
       })
       .catch(err => console.error("Erro ao carregar funcionários:", err));
+
+    fetch('/api/passagens-config')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.valorPadraoDia !== undefined) {
+          setPassagensConfig(data);
+        }
+      })
+      .catch(err => console.error("Erro ao carregar configuração de passagens:", err));
   }, []);
 
-  // Carregar fechamento da semana sempre que weekInfo.weekId mudar
+  // Carregar fechamento e passagens da semana sempre que weekInfo.weekId mudar
   useEffect(() => {
     if (!weekInfo.weekId) return;
     setCarregando(true);
-    fetch(`/api/timesheets/${weekInfo.weekId}`)
-      .then(res => res.json())
-      .then(data => {
-        if (data.fechamento && data.fechamento.pontos) {
-          setPontosSemana(data.fechamento.pontos);
+    Promise.all([
+      fetch(`/api/timesheets/${weekInfo.weekId}`).then(res => res.json()),
+      fetch(`/api/passagens/${weekInfo.weekId}`).then(res => res.json())
+    ])
+      .then(([tsData, passData]) => {
+        if (tsData.fechamento && tsData.fechamento.pontos) {
+          setPontosSemana(tsData.fechamento.pontos);
         } else {
-          // Semana sem lançamento ainda
           setPontosSemana({});
+        }
+        if (passData.passagem && passData.passagem.itens) {
+          setPassagensSemana(passData.passagem.itens);
+        } else {
+          setPassagensSemana({});
         }
         setStatusSalvo(true);
         setCarregando(false);
@@ -115,6 +133,36 @@ export default function App() {
       setCarregando(false);
     }
   }, [weekInfo, pontosSemana]);
+
+  // Salvar Controle de Passagens da Semana + Preferências por Colaborador
+  const salvarPassagens = useCallback(async (dadosSemana, dadosConfig) => {
+    setCarregando(true);
+    try {
+      const [resSemana, resConfig] = await Promise.all([
+        fetch(`/api/passagens/${weekInfo.weekId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dadosSemana)
+        }),
+        fetch('/api/passagens-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dadosConfig)
+        })
+      ]);
+      if (resSemana.ok && resConfig.ok) {
+        setPassagensConfig(dadosConfig);
+        setPassagensSemana(dadosSemana.itens || {});
+        setStatusSalvo(true);
+      } else {
+        alert("Erro ao salvar passagens da semana.");
+      }
+    } catch (err) {
+      alert("Erro na conexão ao salvar passagens.");
+    } finally {
+      setCarregando(false);
+    }
+  }, [weekInfo]);
 
   // Salvar / atualizar colaborador
   const salvarFuncionario = async (func) => {
@@ -180,17 +228,17 @@ export default function App() {
     setActiveTab('folha');
   };
 
-  // Atalho de teclado Ctrl+S para salvar
+  // Atalho de teclado Ctrl+S para salvar (apenas na aba fechamento; Passagens tem o seu próprio)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's' && activeTab === 'fechamento') {
         e.preventDefault();
         salvarSemana();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [salvarSemana]);
+  }, [salvarSemana, activeTab]);
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
@@ -218,6 +266,28 @@ export default function App() {
             abrirReciboIndividual={abrirReciboIndividual}
             abrirFolhaGeral={abrirFolhaGeral}
             salvarFuncionario={salvarFuncionario}
+          />
+        )}
+
+        {activeTab === 'passagens' && (
+          <PassagensView
+            empresa={empresa}
+            weekInfo={weekInfo}
+            mudarSemana={mudarSemana}
+            funcionarios={funcionarios}
+            pontosSemana={pontosSemana}
+            passagensConfig={passagensConfig}
+            passagensSemana={passagensSemana}
+            setPassagensSemana={(val) => {
+              setStatusSalvo(false);
+              setPassagensSemana(val);
+            }}
+            setPassagensConfig={(val) => {
+              setStatusSalvo(false);
+              setPassagensConfig(val);
+            }}
+            salvarPassagens={salvarPassagens}
+            carregando={carregando}
           />
         )}
 
