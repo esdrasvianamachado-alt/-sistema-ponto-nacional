@@ -874,15 +874,15 @@ export default function PassagensView({
           <thead>
             <tr className="bg-slate-900 text-white text-[10px] uppercase font-bold">
               <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[3%]">Nº</th>
-              <th className="py-1.5 px-2 border-r border-slate-700 w-[22%]">Colaborador / Função</th>
+              <th className="py-1.5 px-2 border-r border-slate-700 w-[20%]">Colaborador / Função</th>
               <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[7%]">Vlr/Dia</th>
-              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[5%]">Base</th>
-              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[6%]">Ajuste</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[4%]">Base</th>
+              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[5%]">Ajuste</th>
               <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[5%]">Dias</th>
-              <th className="py-1.5 px-1.5 border-r border-slate-700 w-[14%]">Obs. / Motivo</th>
-              <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[9%]">Total (R$)</th>
-              <th className="py-1.5 px-1 text-center border-r border-slate-700 w-[6%]">Data</th>
-              <th className="py-1.5 px-2 text-center w-[23%]">Assinatura (De acordo / Recebido)</th>
+              <th className="py-1.5 px-1.5 border-r border-slate-700 w-[12%]">Obs. / Motivo</th>
+              <th className="py-1.5 px-1.5 text-right border-r border-slate-700 w-[8%]">Total (R$)</th>
+              <th className="py-1.5 px-1.5 border-r border-slate-700 w-[15%]">Chave PIX</th>
+              <th className="py-1.5 px-2 text-center w-[21%]">Assinatura (De acordo / Recebido)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-400">
@@ -903,8 +903,8 @@ export default function PassagensView({
                 <td className="py-2.5 px-1.5 text-right font-mono font-black text-[11px] text-slate-900 border-r border-slate-400">
                   {formatarMoeda(item.totalPagar)}
                 </td>
-                <td className="py-2.5 px-1 text-center text-[10px] text-slate-400 border-r border-slate-400 align-bottom">
-                  ___/___
+                <td className="py-2.5 px-1.5 font-mono text-[9.5px] text-slate-800 border-r border-slate-400 break-all">
+                  {func.pix || '-'}
                 </td>
                 <td className="py-2.5 px-3 align-bottom">
                   <div className="border-b border-slate-500 h-5 w-full"></div>
